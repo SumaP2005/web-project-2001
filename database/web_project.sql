@@ -4,7 +4,7 @@
 DROP DATABASE IF EXISTS web_project;
 CREATE DATABASE web_project;
 USE web_project;
-NAMES utf8mb4;
+SET NAMES utf8mb4;
 -- 1. Users Table
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
