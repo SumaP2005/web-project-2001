@@ -131,3 +131,12 @@
         transition: none;
     }
 }
+
+/* ---------- roles: hide what the user may not use (the backend is the real guard) ---------- */
+body:not(.role-admin) .admin-only { display: none !important; }
+body:not(.role-admin):not(.role-seller) .seller-only { display: none !important; }
+
+/* login / register: no navigation */
+.auth-mode .sb-topnav,
+.auth-mode #layoutSidenav_nav { display: none !important; }
+.auth-mode #layoutSidenav_content { margin-left: 0 !important; padding-left: 0 !important; top: 0; }

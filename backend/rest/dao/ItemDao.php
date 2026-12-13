@@ -71,4 +71,13 @@ class ItemDao extends BaseDao
             ['category_id' => $category_id]
         );
     }
+
+    /** Returns 1 only if the item was still available. */
+    public function mark_sold($id)
+    {
+        return $this->execute(
+            "UPDATE items SET status = 'sold' WHERE item_id = :id AND status = 'available'",
+            ['id' => $id]
+        );
+    }
 }

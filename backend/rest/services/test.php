@@ -96,6 +96,15 @@ class ServiceTestDao
             return (string) ($row[$field] ?? '') === (string) $value;
         }));
     }
+
+    public function begin_transaction() {}
+    public function commit() {}
+    public function rollback() {}
+    public function mark_sold($id)
+    {
+        $item = $this->get_by_id($id);
+        return $item && $item['status'] === 'available' ? 1 : 0;
+    }
 }
 
 $tests_run = 0;

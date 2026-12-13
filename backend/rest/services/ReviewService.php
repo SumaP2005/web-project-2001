@@ -17,12 +17,32 @@ class ReviewService extends BaseService
         $this->item_dao = $item_dao ?: new ItemDao();
     }
 
-    public function add($entity)
+    public function add($entity, $current_user = null)
     {
+        if (!$this->is_admin($current_user)) {
+            $entity['user_id'] = $current_user['id'];   // the author is always you
+        }
         $this->validate($entity);
         $created = $this->dao->add($entity);
         $id = (int) ($created['review_id'] ?? $created['id']);
         return $this->dao->get_by_id($id);
+    }
+
+    public function update($entity, $id, $current_user = null)
+    {
+        $review = $this->get_by_id($id);
+        $this->check_owner($review['user_id'], $current_user);
+        if (!$this->is_admin($current_user)) {
+            unset($entity['user_id'], $entity['item_id']);
+        }
+        return parent::update($entity, $id);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $review = $this->get_by_id($id);
+        $this->check_owner($review['user_id'], $current_user);
+        parent::delete($id);
     }
 
     public function get_by_item_id($item_id)

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 
 /**
  * BUSINESS LOGIC – converts BAM prices with live rates from exchangerate-api.com.
@@ -72,7 +73,7 @@ class ExchangeRateService
     private function fetch_rates()
     {
         if (trim((string) $this->api_key) === '') {
-            error_log('ExchangeRateService: EXCHANGE_API_KEY is not set.');
+            Logger::error('ExchangeRateService: EXCHANGE_API_KEY is not set.');
             throw new ExternalServiceException('The exchange rate service is not configured.');
         }
 
@@ -81,7 +82,7 @@ class ExchangeRateService
         $response = call_user_func($this->http, $url);
 
         if ($response['errno'] !== 0) {
-            error_log('ExchangeRateService: cURL error ' . $response['errno'] . ': ' . $response['error']);
+            Logger::error('ExchangeRateService: cURL error ' . $response['errno'] . ': ' . $response['error']);
             if ($response['errno'] === CURLE_OPERATION_TIMEDOUT) {
                 throw new ExternalServiceException('The exchange rate service took too long to answer. Please try again later.');
             }
@@ -90,7 +91,7 @@ class ExchangeRateService
 
         $data = json_decode((string) $response['body'], true);
         if (!is_array($data) || ($data['result'] ?? '') !== 'success' || !is_array($data['conversion_rates'] ?? null)) {
-            error_log('ExchangeRateService: provider answered HTTP ' . $response['status']
+            Logger::error('ExchangeRateService: provider answered HTTP ' . $response['status']
                 . ', error-type: ' . ($data['error-type'] ?? 'unknown'));
             throw new ExternalServiceException('The exchange rate service returned an invalid answer.');
         }

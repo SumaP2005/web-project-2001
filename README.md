@@ -69,6 +69,22 @@ The service tests use in-memory DAO doubles and require no database:
 php backend/rest/services/test.php
 ```
 
+## Milestone 4: Authentication, Authorization, Middleware, Logging, and Connected Frontend
+
+**Deadline:** End of Week 11, Sunday, December 20, 2026; latest submission is Monday, December 21, 2026, at 8:00 a.m.
+
+This milestone is worth **5 points** and requires:
+
+- **Authentication (1 point):** Users can register and log in with hashed passwords. Login issues a JWT, and authentication middleware verifies it on every protected route.
+- **Authorization (0.5 points):** Reusable role-based middleware restricts actions by role. Admins can perform CRUD operations on all entities; regular users have limited access, such as read-only access to selected entities.
+- **Additional middleware (1 point):** Request logging and error-handling middleware.
+- **Logging (1 point):** Info and error logs implemented according to the detailed milestone requirements.
+- **Connected frontend (1.5 points):** The UI manages all entities through AJAX requests to the backend, with no static entity data remaining. Every request sends the JWT. A `401` response redirects to login; a `403` response displays an appropriate message. The UI reflects user roles, includes authenticated-user features such as a personalized dashboard and admin panel, and exposes the external API feature.
+
+**Deliverables:** Authentication and authorization middleware, request and error-handling middleware, info and error logs, and a fully connected frontend/backend with role-based UI.
+
+**Defense condition:** A fully connected frontend and backend is required for the defense of Milestones 1–4. This section documents the milestone requirements; it does not indicate that these features have been implemented.
+
 ## Database design
 
 ### Entity-Relationship Overview & Photo Support

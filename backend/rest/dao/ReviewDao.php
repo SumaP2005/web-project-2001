@@ -59,7 +59,10 @@ class ReviewDao extends BaseDao
     public function get_by_item_id($item_id)
     {
         return $this->query(
-            'SELECT * FROM reviews WHERE item_id = :item_id ORDER BY date DESC, review_id DESC',
+            'SELECT r.*, u.first_name AS author
+            FROM reviews r JOIN users u ON u.user_id = r.user_id
+            WHERE r.item_id = :item_id
+            ORDER BY r.date DESC, r.review_id DESC',
             ['item_id' => $item_id]
         );
     }

@@ -4,6 +4,7 @@
 DROP DATABASE IF EXISTS web_project;
 CREATE DATABASE web_project;
 USE web_project;
+NAMES utf8mb4;
 -- 1. Users Table
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -76,11 +77,11 @@ CREATE TABLE reviews (
 
 -- 1. Insert Users (Mix of admin, seller, and standard user roles)
 INSERT INTO users (first_name, last_name, email, password, role) VALUES
-('Amar', 'Hodžić', 'amar.admin@thrift.ba', 'hashed_pass_123', 'admin'),
-('Lejla', 'Kovač', 'lejla.seller@thrift.ba', 'hashed_pass_123', 'seller'),
-('Tariq', 'Mehmedović', 'tariq.seller@thrift.ba', 'hashed_pass_123', 'seller'),
-('Amina', 'Džinović', 'amina.buyer@gmail.com', 'hashed_pass_123', 'user'),
-('Dino', 'Spahić', 'dino.buyer@hotmail.com', 'hashed_pass_123', 'user');
+('Amar', 'Hodžić', 'amar.admin@thrift.ba', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'admin'),
+('Lejla', 'Kovač', 'lejla.seller@thrift.ba', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'seller'),
+('Tariq', 'Mehmedović', 'tariq.seller@thrift.ba', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'seller'),
+('Amina', 'Džinović', 'amina.buyer@gmail.com', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'user'),
+('Dino', 'Spahić', 'dino.buyer@hotmail.com', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'user');
 
 -- 2. Insert Categories
 INSERT INTO categories (name, description) VALUES
