@@ -17,12 +17,68 @@ class OrderService extends BaseService
         $this->item_dao = $item_dao ?: new ItemDao();
     }
 
-    public function add($entity)
+    /** Create the order AND mark the item sold - both or neither (transaction). */
+    public function add($entity, $current_user = null)
     {
+        if (!$this->is_admin($current_user)) {
+            // never trust buyer or price from the browser
+            $entity['buyer_id'] = $current_user['id'];
+            Validator::required($entity, ['item_id']);
+            $item = $this->item_dao->get_by_id($entity['item_id']);
+            $entity['total_price'] = $item['price'] ?? null;
+            if (!$item) {
+                throw new NotFoundException('Item not found.');
+            }
+        }
         $this->validate($entity);
-        $created = $this->dao->add($entity);
-        $id = (int) ($created['order_id'] ?? $created['id']);
-        return $this->dao->get_by_id($id);
+
+        $this->dao->begin_transaction();
+        try {
+            if (!$this->item_dao->mark_sold($entity['item_id'])) {
+                throw new ValidationException('The item is not available for purchase.');
+            }
+            $created = $this->dao->add($entity);
+            $this->dao->commit();
+        } catch (Exception $e) {
+            $this->dao->rollback();
+            throw $e;
+        }
+        return $this->dao->get_by_id((int) ($created['order_id'] ?? $created['id']));
+    }
+
+    /** The item of an order cannot be changed - delete the order and create a new one. */
+    public function update($entity, $id, $current_user = null)
+    {
+        unset($entity['item_id']);
+        return parent::update($entity, $id);
+    }
+
+    /** Deleting (cancelling) an order puts the item back in the shop. */
+    public function delete($id, $current_user = null)
+    {
+        $order = $this->get_by_id($id);
+        parent::delete($id);
+        $this->item_dao->update(['status' => 'available'], $order['item_id']);
+    }
+
+    public function get_for_user($user)
+    {
+        return $user['role'] === Roles::ADMIN
+            ? $this->dao->get_all()
+            : $this->dao->get_by_buyer_id($user['id']);
+    }
+
+    public function get_by_id_for($id, $user)
+    {
+        $order = $this->get_by_id($id);
+        $this->check_owner($order['buyer_id'], $user);
+        return $order;
+    }
+
+    public function get_by_buyer_for($buyer_id, $user)
+    {
+        $this->check_owner($buyer_id, $user);
+        return $this->get_by_buyer_id($buyer_id);
     }
 
     public function get_by_buyer_id($buyer_id)

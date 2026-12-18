@@ -9,24 +9,13 @@ require_once __DIR__ . '/rest/services/ItemImageService.php';
 require_once __DIR__ . '/rest/services/OrderService.php';
 require_once __DIR__ . '/rest/services/ReviewService.php';
 require_once __DIR__ . '/rest/services/ExchangeRateService.php';
-
-function route_send_error($exception)
-{
-    if ($exception instanceof HttpException &&
-        in_array($exception->get_status(), [400, 401, 403, 404, 503], true)) {
-        Flight::jsonHalt([
-            'error' => true,
-            'message' => $exception->getMessage()
-        ], $exception->get_status());
-        return;
-    }
-
-    error_log((string) $exception);
-    Flight::jsonHalt([
-        'error' => true,
-        'message' => 'Internal server error.'
-    ], 500);
-}
+require_once __DIR__ . '/rest/services/AuthService.php';
+require_once __DIR__ . '/rest/services/DashboardService.php';
+require_once __DIR__ . '/utils/Roles.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
 
 function route_read_json()
 {
@@ -56,24 +45,36 @@ Flight::register('item_image_service', 'ItemImageService');
 Flight::register('order_service', 'OrderService');
 Flight::register('review_service', 'ReviewService');
 Flight::register('exchange_rate_service', 'ExchangeRateService');
+Flight::register('auth_service', 'AuthService');
+Flight::register('dashboard_service', 'DashboardService');
 
-Flight::map('error', function ($exception) {
-    route_send_error($exception);
-});
-Flight::map('notFound', function () {
-    Flight::json(['error' => true, 'message' => 'Endpoint not found.'], 404);
-});
-Flight::map('methodNotFound', function ($route) {
-    Flight::response()->header('Allow', implode(', ', $route->methods));
-    Flight::json(['error' => true, 'message' => 'Method not allowed.'], 405);
+/* ---------- global middleware ---------- */
+
+// 1. request logging -> logs/info.log
+$request_logger = new RequestLogMiddleware();
+Flight::before('start', function () use ($request_logger) {
+    $request_logger->before();
 });
 
-require_once __DIR__ . '/rest/routes/UserRoutes.php';
-require_once __DIR__ . '/rest/routes/CategoryRoutes.php';
-require_once __DIR__ . '/rest/routes/ItemRoutes.php';
-require_once __DIR__ . '/rest/routes/ItemImageRoutes.php';
-require_once __DIR__ . '/rest/routes/OrderRoutes.php';
-require_once __DIR__ . '/rest/routes/ReviewRoutes.php';
-require_once __DIR__ . '/rest/routes/ExchangeRateRoutes.php';
+// 2. error handling -> JSON answer + logs/error.log
+$error_handler = new ErrorMiddleware();
+Flight::map('error', [$error_handler, 'handle']);
+Flight::map('notFound', [$error_handler, 'not_found']);
+Flight::map('methodNotFound', [$error_handler, 'method_not_allowed']);
 
+/* ---------- public routes ---------- */
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';
+
+/* ---------- protected routes: AuthMiddleware runs before every one ---------- */
+Flight::group('', function () {
+    require_once __DIR__ . '/rest/routes/UserRoutes.php';
+    require_once __DIR__ . '/rest/routes/CategoryRoutes.php';
+    require_once __DIR__ . '/rest/routes/ItemRoutes.php';
+    require_once __DIR__ . '/rest/routes/ItemImageRoutes.php';
+    require_once __DIR__ . '/rest/routes/OrderRoutes.php';
+    require_once __DIR__ . '/rest/routes/ReviewRoutes.php';
+    require_once __DIR__ . '/rest/routes/ExchangeRateRoutes.php';
+    require_once __DIR__ . '/rest/routes/DashboardRoutes.php';
+}, [new AuthMiddleware()]);
+//stripe-open api
 Flight::start();

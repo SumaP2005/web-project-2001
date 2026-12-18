@@ -10,6 +10,10 @@ use OpenApi\Attributes as OA;
     description: 'REST API for users, categories, items, item images, orders, and reviews.'
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\OpenApi(security: [['bearerAuth' => []]])]
+#[OA\Tag(name: 'Auth', description: 'Register, login, own profile')]
+#[OA\Tag(name: 'Dashboard', description: 'Personalised numbers')]
 #[OA\Tag(name: 'Users', description: 'User accounts')]
 #[OA\Tag(name: 'Categories', description: 'Item categories')]
 #[OA\Tag(name: 'Items', description: 'Marketplace items')]

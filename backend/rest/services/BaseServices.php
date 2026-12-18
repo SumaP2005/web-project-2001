@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/Roles.php';
 
 /**
  * VERSION 3 (FINAL) – BaseService: common business logic for every entity.
@@ -63,6 +64,23 @@ class BaseService
      */
     protected function validate($entity, $id = null)
     {
+    }
+
+    /**
+     * Ownership rule: admins may change everything, others only what they own.
+     * $current_user is null in unit tests / internal calls.
+     */
+    protected function check_owner($owner_id, $current_user)
+    {
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN
+            && (int) $owner_id !== (int) $current_user['id']) {
+            throw new ForbiddenException('You can only change your own records.');
+        }
+    }
+
+    protected function is_admin($current_user)
+    {
+        return $current_user === null || $current_user['role'] === Roles::ADMIN;
     }
 
     /** Turn empty strings into NULL for optional columns ("" is not a valid year or date). */

@@ -18,12 +18,37 @@ class ItemService extends BaseService
         $this->category_dao = $category_dao ?: new CategoryDao();
     }
 
-    public function add($entity)
+    public function add($entity, $current_user = null)
     {
+        if (!$this->is_admin($current_user)) {
+            $entity['seller_id'] = $current_user['id'];   // identity comes from the token
+            unset($entity['rating']);
+        }
         $this->validate($entity);
         $created = $this->dao->add($entity);
         $id = (int) ($created['item_id'] ?? $created['id']);
         return $this->dao->get_by_id($id);
+    }
+
+    public function update($entity, $id, $current_user = null)
+    {
+        $item = $this->get_by_id($id);
+        $this->check_owner($item['seller_id'], $current_user);
+        if (!$this->is_admin($current_user)) {
+            unset($entity['seller_id'], $entity['rating']);
+        }
+        return parent::update($entity, $id);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $item = $this->get_by_id($id);
+        $this->check_owner($item['seller_id'], $current_user);
+        // deleting an item also deletes its order (ON DELETE CASCADE)
+        if (!$this->is_admin($current_user) && $item['status'] === 'sold') {
+            throw new ValidationException('A sold item can only be deleted by an admin.');
+        }
+        parent::delete($id);
     }
 
     public function get_by_seller_id($seller_id)

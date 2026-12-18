@@ -30,15 +30,31 @@ class UserService extends BaseService
         return $this->without_password(parent::get_by_id($id));
     }
 
-    public function update($entity, $id)
+    public function update($entity, $id, $current_user = null)
     {
-        $this->get_by_id($id);
+        $user = $this->get_by_id($id);
+        if (empty($entity['password'])) {
+            unset($entity['password']);          // empty = keep the old password
+        }
+        // an admin cannot remove their own admin role
+        if ($current_user !== null && (int) $current_user['id'] === (int) $id
+            && isset($entity['role']) && $entity['role'] !== $user['role']) {
+            throw new ValidationException('You cannot change your own role.');
+        }
         $this->validate($entity, $id);
-        if (array_key_exists('password', $entity)) {
+        if (isset($entity['password'])) {
             $entity['password'] = password_hash($entity['password'], PASSWORD_DEFAULT);
         }
         $this->dao->update($entity, $id);
         return $this->get_by_id($id);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        if ($current_user !== null && (int) $current_user['id'] === (int) $id) {
+            throw new ValidationException('You cannot delete your own account.');
+        }
+        parent::delete($id);
     }
 
     public function get_by_email($email)

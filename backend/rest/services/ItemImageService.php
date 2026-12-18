@@ -14,12 +14,50 @@ class ItemImageService extends BaseService
         $this->item_dao = $item_dao ?: new ItemDao();
     }
 
-    public function add($entity)
+    public function add($entity, $current_user = null)
     {
+        $entity = $this->normalize($entity);
         $this->validate($entity);
+        $this->check_item_owner($entity['item_id'], $current_user);
         $created = $this->dao->add($entity);
         $id = (int) ($created['image_id'] ?? $created['id']);
         return $this->dao->get_by_id($id);
+    }
+
+    public function update($entity, $id, $current_user = null)
+    {
+        $image = $this->get_by_id($id);
+        $this->check_item_owner($image['item_id'], $current_user);
+        if (isset($entity['item_id'])) {
+            $this->check_item_owner($entity['item_id'], $current_user);
+        }
+        return parent::update($this->normalize($entity), $id);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $image = $this->get_by_id($id);
+        $this->check_item_owner($image['item_id'], $current_user);
+        parent::delete($id);
+    }
+
+    /** An image belongs to whoever sells the item. */
+    private function check_item_owner($item_id, $current_user)
+    {
+        $item = $this->item_dao->get_by_id($item_id);
+        if (!$item) {
+            throw new NotFoundException('Item not found.');
+        }
+        $this->check_owner($item['seller_id'], $current_user);
+    }
+
+    /** MySQL needs 0/1: PDO would send false as an empty string. */
+    private function normalize($entity)
+    {
+        if (isset($entity['is_primary']) && is_bool($entity['is_primary'])) {
+            $entity['is_primary'] = (int) $entity['is_primary'];
+        }
+        return $entity;
     }
 
     public function get_by_item_id($item_id)

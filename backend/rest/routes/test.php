@@ -4,10 +4,10 @@ class Flight
     private static $last_json;
     private static $last_status;
 
-    public static function route($pattern, $callback)
-    {
+    public static function route($pattern, $callback){
         global $registered_routes;
         $registered_routes[$pattern] = $callback;
+        return new class { public function addMiddleware($middleware) { return $this; } };
     }
 
     public static function json($data, $status = 200)
@@ -53,6 +53,8 @@ class RouteTestService
 
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/Roles.php';
+require_once __DIR__ . '/../../middleware/RoleMiddleware.php';
 
 function route_read_json()
 {

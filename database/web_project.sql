@@ -4,6 +4,7 @@
 DROP DATABASE IF EXISTS web_project;
 CREATE DATABASE web_project;
 USE web_project;
+SET NAMES utf8mb4;
 -- 1. Users Table
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -76,11 +77,11 @@ CREATE TABLE reviews (
 
 -- 1. Insert Users (Mix of admin, seller, and standard user roles)
 INSERT INTO users (first_name, last_name, email, password, role) VALUES
-('Amar', 'Hodžić', 'amar.admin@thrift.ba', 'hashed_pass_123', 'admin'),
-('Lejla', 'Kovač', 'lejla.seller@thrift.ba', 'hashed_pass_123', 'seller'),
-('Tariq', 'Mehmedović', 'tariq.seller@thrift.ba', 'hashed_pass_123', 'seller'),
-('Amina', 'Džinović', 'amina.buyer@gmail.com', 'hashed_pass_123', 'user'),
-('Dino', 'Spahić', 'dino.buyer@hotmail.com', 'hashed_pass_123', 'user');
+('Amar', 'Hodžić', 'amar.admin@thrift.ba', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'admin'),
+('Lejla', 'Kovač', 'lejla.seller@thrift.ba', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'seller'),
+('Tariq', 'Mehmedović', 'tariq.seller@thrift.ba', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'seller'),
+('Amina', 'Džinović', 'amina.buyer@gmail.com', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'user'),
+('Dino', 'Spahić', 'dino.buyer@hotmail.com', '$2y$10$yJAOrkXuBZ6ISP7hK0qId.DI8isN1O37FSZEcjgRTKtTfuWDXfq4.', 'user');
 
 -- 2. Insert Categories
 INSERT INTO categories (name, description) VALUES
@@ -107,7 +108,7 @@ INSERT INTO item_images (item_id, image_url, is_primary) VALUES
 (1, 'https://images.unsplash.com/photo-1543076447-215ad9ba6923', TRUE),
 (1, 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0', FALSE),
 (2, 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd', TRUE),
-(3, 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2', TRUE),
+(3, 'https://images.unsplash.com/photo-1522778119026-d647f0596c20', TRUE),
 (4, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff', TRUE),
 (5, 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2', TRUE);
 
