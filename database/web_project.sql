@@ -108,7 +108,7 @@ INSERT INTO item_images (item_id, image_url, is_primary) VALUES
 (1, 'https://images.unsplash.com/photo-1543076447-215ad9ba6923', TRUE),
 (1, 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0', FALSE),
 (2, 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd', TRUE),
-(3, 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2', TRUE),
+(3, 'https://images.unsplash.com/photo-1522778119026-d647f0596c20', TRUE),
 (4, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff', TRUE),
 (5, 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2', TRUE);
 
