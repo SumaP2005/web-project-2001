@@ -1,26 +1,26 @@
-const ShopPage = {
+const ShopController = {
     items: [], images: [], category: "all",
 
     init: function () {
-        Promise.all(["items", "categories", "item-images"].map(url => RestClient.get(url)))
+        Promise.all([ItemService, CategoryService, ItemImageService].map(service => service.list()))
             .then(function ([items, categories, images]) {
-                ShopPage.items = items;
-                ShopPage.images = images;
-                ShopPage.category = "all";
+                ShopController.items = items;
+                ShopController.images = images;
+                ShopController.category = "all";
 
                 const buttons = [{ category_id: "all", name: "All" }, ...categories];
                 $("#shop-categories").html(buttons.map(c =>
                     `<button type="button" class="btn btn-outline-dark" data-category="${c.category_id}">${Utils.escape(c.name)}</button>`).join(""));
                 $('#shop-categories [data-category="all"]').addClass("active");
-                ShopPage.render();
+                ShopController.render();
             }).catch(() => {});
 
         $("#shop-categories").off("click").on("click", "button", function () {
             $(this).addClass("active").siblings().removeClass("active");
-            ShopPage.category = String($(this).data("category"));
-            ShopPage.render();
+            ShopController.category = String($(this).data("category"));
+            ShopController.render();
         });
-        $("#shop-search").off("input").on("input", ShopPage.render);
+        $("#shop-search").off("input").on("input", ShopController.render);
         $("#shop-items").off("click").on("click", ".btn-details", function () {
             localStorage.setItem("selected_item_id", $(this).data("id"));
             window.location.hash = "#item";
@@ -29,12 +29,12 @@ const ShopPage = {
 
     render: function () {
         const search = $("#shop-search").val().toLowerCase();
-        const items = ShopPage.items.filter(item =>
-            (ShopPage.category === "all" || String(item.category_id) === ShopPage.category) &&
+        const items = ShopController.items.filter(item =>
+            (ShopController.category === "all" || String(item.category_id) === ShopController.category) &&
             item.name.toLowerCase().includes(search));
 
         $("#shop-items").html(items.map(function (item) {
-            const photos = ShopPage.images.filter(p => Number(p.item_id) === Number(item.item_id));
+            const photos = ShopController.images.filter(p => Number(p.item_id) === Number(item.item_id));
             const photo = photos.find(p => Number(p.is_primary)) || photos[0];
             return `
                 <div class="col"><div class="card h-100 shop-product-card">

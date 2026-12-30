@@ -1,0 +1,1 @@
+const ItemService = EntityService("items");

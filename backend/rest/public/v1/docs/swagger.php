@@ -10,7 +10,9 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../../../../vendor/autoload.php';
 
 // The front controller lives in backend/index.php; API routes are relative to that directory.
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+$scheme = $is_https ? 'https' : 'http';
 $request_uri = $_SERVER['REQUEST_URI'] ?? '/backend/rest/public/v1/docs/swagger.php';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $request_path = parse_url($request_uri, PHP_URL_PATH);

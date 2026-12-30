@@ -1,5 +1,5 @@
-const UsersPage = CrudPage({
-    view: "users", url: "users", key: "user_id", title: "Users", label: "user",
+const UsersController = CrudController({
+    view: "users", service: UserService, key: "user_id", title: "Users", label: "user",
     columns: [
         ["Name", u => Utils.fullName(u)],
         ["Email", u => u.email],

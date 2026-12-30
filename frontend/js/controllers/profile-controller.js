@@ -1,14 +1,13 @@
-const ProfilePage = {
+const ProfileController = {
     init: function () {
-        RestClient.get("auth/me", function (user) {
+        Validation.reset("#profile-form");
+        AuthService.getProfile(function (user) {
             $("#profile-first").val(user.first_name);
             $("#profile-last").val(user.last_name);
             $("#profile-email").val(user.email);
-            $("#profile-password").val("");
         });
-        $("#profile-form").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            RestClient.put("auth/me", Utils.formData(this), function () {
+        Validation.attach("#profile-form", Validation.RULES.profile, function (data) {
+            AuthService.updateProfile(data, function () {
                 $("#profile-password").val("");
                 toastr.success("Profile saved. The top bar updates at your next login.");
             });

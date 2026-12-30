@@ -1,22 +1,22 @@
 /*
  * One reusable management page: table + add / edit / delete.
- * Each entity only describes its columns and form fields (see js/pages/).
+ * Each entity only describes its columns and form fields (see js/controllers/).
  *
- *   view      section id in index.html       url       API collection
+ *   view      section id in index.html       service   frontend service for the entity
  *   key       primary key column             lookups() extra lists needed for names/selects
  *   columns   [[title, row => text]]         fields()  form fields
  *   filter()  which rows to show             canAdd(), canEdit(row), canDelete(row)
  */
-function CrudPage(config) {
+function CrudController(config) {
     let rows = [];
     let lookups = {};
     const can = (name, row) => (config[name] ? config[name](row) : true);
 
     function load() {
         const extra = config.lookups ? config.lookups() : {};
-        const urls = [config.url, ...Object.values(extra)];
+        const services = [config.service, ...Object.values(extra)];
 
-        Promise.all(urls.map(url => RestClient.get(url))).then(function (results) {
+        Promise.all(services.map(service => service.list())).then(function (results) {
             lookups = Object.fromEntries(Object.keys(extra).map((name, i) => [name, results[i + 1]]));
             rows = config.filter ? config.filter(results[0], lookups) : results[0];
             render();
@@ -46,6 +46,8 @@ function CrudPage(config) {
         const fields = config.fields(lookups, row);
         $("#crud-title").text((row ? "Edit " : "Add ") + config.label);
         $("#crud-error").addClass("d-none");
+        const validator = $("#crud-form").data("validator");
+        if (validator) validator.destroy();
         $("#crud-fields").html(fields.map(function (f) {
             const id = "crud-" + f.name;
             if (f.type === "checkbox") {
@@ -66,9 +68,7 @@ function CrudPage(config) {
             });
         }
 
-        $("#crud-form").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            const data = Utils.formData(this);
+        Validation.attach("#crud-form", Validation.crudRules(config.view, row), function (data) {
             const done = function () {
                 Utils.modal("#crud-modal").hide();
                 toastr.success("Saved.");
@@ -76,15 +76,15 @@ function CrudPage(config) {
             };
             const failed = message => $("#crud-error").text(message).removeClass("d-none");
 
-            if (row) RestClient.put(config.url + "/" + row[config.key], data, done, failed);
-            else RestClient.post(config.url, data, done, failed);
+            if (row) config.service.update(row[config.key], data, done, failed);
+            else config.service.create(data, done, failed);
         });
         Utils.modal("#crud-modal").show();
     }
 
     function remove(id) {
         Utils.confirm("Delete this " + config.label + "? Related records are deleted too.", function () {
-            RestClient.delete(config.url + "/" + id, function () {
+            config.service.remove(id, function () {
                 toastr.success("Deleted.");
                 load();
             });

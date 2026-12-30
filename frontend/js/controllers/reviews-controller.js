@@ -1,7 +1,7 @@
 /* Admin moderation. Users write and edit their own reviews on the item page. */
-const ReviewsPage = CrudPage({
-    view: "reviews", url: "reviews", key: "review_id", title: "Reviews", label: "review",
-    lookups: () => ({ items: "items", users: "users" }),
+const ReviewsController = CrudController({
+    view: "reviews", service: ReviewService, key: "review_id", title: "Reviews", label: "review",
+    lookups: () => ({ items: ItemService, users: UserService }),
     columns: [
         ["Item", (r, l) => Utils.nameOf(l.items, "item_id", r.item_id)],
         ["Author", (r, l) => Utils.nameOf(l.users, "user_id", r.user_id, Utils.fullName)],

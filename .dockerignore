@@ -1,0 +1,9 @@
+.git
+.env
+vendor
+backend/vendor
+backend/config/config.php
+backend/logs/*.log
+# command-line test scripts must never be reachable on the public server
+backend/rest/**/test.php
+backend/rest/services/exchange_test.php

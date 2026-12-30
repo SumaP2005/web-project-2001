@@ -1,0 +1,1 @@
+const OrderService = EntityService("orders");

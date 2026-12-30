@@ -112,9 +112,8 @@ class OrderService extends BaseService
                 throw new ValidationException('A seller cannot purchase their own item.');
             }
         }
-        if (array_key_exists('total_price', $entity) &&
-            (!is_numeric($entity['total_price']) || (float) $entity['total_price'] <= 0)) {
-            throw new ValidationException("Field 'total_price' must be a positive number.");
+        if (array_key_exists('total_price', $entity)) {
+            Validator::number($entity['total_price'], 'total_price', 0.01, 100000);
         }
     }
 }

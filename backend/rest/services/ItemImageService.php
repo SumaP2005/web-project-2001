@@ -79,6 +79,7 @@ class ItemImageService extends BaseService
         }
         if (array_key_exists('image_url', $entity)) {
             Validator::length($entity['image_url'], 'image_url', 1, 255);
+            Validator::url($entity['image_url'], 'image_url');
         }
         if (array_key_exists('is_primary', $entity) &&
             !in_array($entity['is_primary'], [true, false, 0, 1, '0', '1'], true)) {

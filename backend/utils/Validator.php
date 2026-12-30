@@ -85,11 +85,28 @@ class Validator
         }
     }
 
-    /** At least 8 characters, at least one letter and one digit. */
+    /** Between 8 and 72 characters, at least one letter and one digit. */
     public static function password($value, $field = 'password')
     {
-        if (mb_strlen((string) $value) < 8 || !preg_match('/[A-Za-z]/', $value) || !preg_match('/\d/', $value)) {
-            throw new ValidationException("Field '$field' must have at least 8 characters, including a letter and a number.");
+        if (mb_strlen((string) $value) < 8 || strlen((string) $value) > 72 ||
+            !preg_match('/[A-Za-z]/', $value) || !preg_match('/\d/', $value)) {
+            throw new ValidationException("Field '$field' must have 8 to 72 characters, including a letter and a number.");
+        }
+    }
+
+    public static function number($value, $field, $min, $max)
+    {
+        if (!is_numeric($value) || (float) $value < $min || (float) $value > $max) {
+            throw new ValidationException("Field '$field' must be a number between $min and $max.");
+        }
+    }
+
+    public static function url($value, $field)
+    {
+        $value = trim((string) $value);
+        if (preg_match('/[<>"\s]/', $value) ||
+            (str_contains($value, ':') && !preg_match('#^https?://#i', $value))) {
+            throw new ValidationException("Field '$field' must be an http or https address.");
         }
     }
 }

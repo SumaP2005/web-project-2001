@@ -1,6 +1,6 @@
-const ItemImagesPage = CrudPage({
-    view: "item-images", url: "item-images", key: "image_id", title: "Item photos", label: "photo",
-    lookups: () => ({ items: "items" }),
+const ItemImagesController = CrudController({
+    view: "item-images", service: ItemImageService, key: "image_id", title: "Item photos", label: "photo",
+    lookups: () => ({ items: ItemService }),
     filter: function (images, lookups) {
         if (Auth.isAdmin()) return images;
         // sellers: only their own items (in the table and in the select)

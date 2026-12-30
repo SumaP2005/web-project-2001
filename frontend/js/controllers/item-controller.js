@@ -1,31 +1,31 @@
-const ItemPage = {
+const ItemController = {
     id: null, item: null, reviews: [],
 
     init: function () {
-        ItemPage.id = Number(localStorage.getItem("selected_item_id"));
-        if (!ItemPage.id) {
+        ItemController.id = Number(localStorage.getItem("selected_item_id"));
+        if (!ItemController.id) {
             window.location.hash = "#shop";
             return;
         }
         $("#item-name, #item-description, #item-price, #item-rating, #item-converted").text("");
         $("#item-photos, #item-reviews").empty();
         $("#item-buy").prop("disabled", true);
-        ItemPage.resetForm();
-        ItemPage.loadItem();
-        ItemPage.loadPhotos();
-        ItemPage.loadReviews();
+        ItemController.resetForm();
+        ItemController.loadItem();
+        ItemController.loadPhotos();
+        ItemController.loadReviews();
 
-        $("#item-buy").off("click").on("click", ItemPage.buy);
-        $("#item-convert").off("click").on("click", ItemPage.convert);
-        $("#review-form").off("submit").on("submit", ItemPage.saveReview);
+        $("#item-buy").off("click").on("click", ItemController.buy);
+        $("#item-convert").off("click").on("click", ItemController.convert);
+        Validation.attach("#review-form", Validation.RULES.review, ItemController.saveReview);
         $("#item-reviews").off("click")
-            .on("click", ".btn-edit", function () { ItemPage.editReview($(this).data("id")); })
-            .on("click", ".btn-delete", function () { ItemPage.deleteReview($(this).data("id")); });
+            .on("click", ".btn-edit", function () { ItemController.editReview($(this).data("id")); })
+            .on("click", ".btn-delete", function () { ItemController.deleteReview($(this).data("id")); });
     },
 
     loadItem: function () {
-        RestClient.get("items/" + ItemPage.id, function (item) {
-            ItemPage.item = item;
+        ItemService.get(ItemController.id, function (item) {
+            ItemController.item = item;
             $("#item-name").text(item.name);
             $("#item-description").text(item.description);
             $("#item-price").text(item.price + " KM");
@@ -36,7 +36,7 @@ const ItemPage = {
     },
 
     loadPhotos: function () {
-        RestClient.get("item-images/by-item/" + ItemPage.id, function (photos) {
+        ItemImageService.listByItem(ItemController.id, function (photos) {
             $("#item-photos").html(photos.map((p, i) => `
                 <div class="carousel-item ${i === 0 ? "active" : ""}">
                     <img class="item-product-image" src="${Utils.escape(p.image_url)}" alt="Item photo ${i + 1}">
@@ -45,8 +45,8 @@ const ItemPage = {
     },
 
     loadReviews: function () {
-        RestClient.get("reviews/by-item/" + ItemPage.id, function (reviews) {
-            ItemPage.reviews = reviews;
+        ReviewService.listByItem(ItemController.id, function (reviews) {
+            ItemController.reviews = reviews;
             const average = reviews.reduce((sum, r) => sum + Number(r.rating), 0) / (reviews.length || 1);
             $("#item-rating").text(reviews.length ? `★ ${average.toFixed(1)} · ${reviews.length} review(s)` : "No reviews yet");
 
@@ -66,55 +66,54 @@ const ItemPage = {
 
     buy: function () {
         // for non-admins the backend ignores buyer_id and total_price and uses its own values
-        RestClient.post("orders", { item_id: ItemPage.id, buyer_id: Auth.getUser().id, total_price: ItemPage.item.price }, function () {
+        OrderService.create({ item_id: ItemController.id, buyer_id: Auth.getUser().id, total_price: ItemController.item.price }, function () {
             toastr.success("Order placed.");
-            ItemPage.loadItem();
+            ItemController.loadItem();
         });
     },
 
     convert: function () {
         const to = $("#item-currency").val();
         $("#item-converted").text("Loading...");
-        RestClient.get(`exchange-rates/convert?amount=${ItemPage.item.price}&to=${to}`,
+        ExchangeRateService.convert(ItemController.item.price, to,
             r => $("#item-converted").text(`${r.amount} ${r.from} = ${r.converted} ${r.to}`),
             message => $("#item-converted").text(message));
     },
 
     resetForm: function () {
-        $("#review-form")[0].reset();
+        Validation.reset("#review-form");
         $("#review-id").val("");
     },
 
     editReview: function (id) {
-        const review = ItemPage.reviews.find(r => Number(r.review_id) === Number(id));
+        const review = ItemController.reviews.find(r => Number(r.review_id) === Number(id));
         $("#review-id").val(review.review_id);
         $("#review-rating").val(review.rating);
         $("#review-comment").val(review.comment).trigger("focus");
     },
 
-    saveReview: function (event) {
-        event.preventDefault();
+    saveReview: function () {
         const id = $("#review-id").val();
         const data = { rating: $("#review-rating").val(), comment: $("#review-comment").val() };
         const done = function () {
             toastr.success("Review saved.");
-            ItemPage.resetForm();
-            ItemPage.loadReviews();
+            ItemController.resetForm();
+            ItemController.loadReviews();
         };
         if (id) {
-            RestClient.put("reviews/" + id, data, done);
+            ReviewService.update(id, data, done);
         } else {
-            data.item_id = ItemPage.id;
+            data.item_id = ItemController.id;
             data.user_id = Auth.getUser().id;
-            RestClient.post("reviews", data, done);
+            ReviewService.create(data, done);
         }
     },
 
     deleteReview: function (id) {
         Utils.confirm("Delete this review?", function () {
-            RestClient.delete("reviews/" + id, function () {
-                ItemPage.resetForm();
-                ItemPage.loadReviews();
+            ReviewService.remove(id, function () {
+                ItemController.resetForm();
+                ItemController.loadReviews();
             });
         });
     }

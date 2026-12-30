@@ -1,7 +1,7 @@
-const OrdersPage = CrudPage({
-    view: "orders", url: "orders", key: "order_id", title: "Orders", label: "order",
+const OrdersController = CrudController({
+    view: "orders", service: OrderService, key: "order_id", title: "Orders", label: "order",
     // the API returns all orders to an admin, only your own otherwise
-    lookups: () => Auth.isAdmin() ? { items: "items", users: "users" } : { items: "items" },
+    lookups: () => Auth.isAdmin() ? { items: ItemService, users: UserService } : { items: ItemService },
     columns: [
         ["Order", o => o.order_id],
         ["Item", (o, l) => Utils.nameOf(l.items, "item_id", o.item_id)],

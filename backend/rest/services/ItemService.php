@@ -90,12 +90,11 @@ class ItemService extends BaseService
         }
         if (array_key_exists('description', $entity)) {
             Validator::required(['description' => $entity['description']], ['description']);
+            Validator::length($entity['description'], 'description', 1, 2000);
             Validator::no_html($entity['description'], 'description');
         }
         if (array_key_exists('price', $entity)) {
-            if (!is_numeric($entity['price']) || (float) $entity['price'] <= 0) {
-                throw new ValidationException("Field 'price' must be a positive number.");
-            }
+            Validator::number($entity['price'], 'price', 0.01, 100000);
         }
         if (array_key_exists('rating', $entity)) {
             if (!is_numeric($entity['rating']) || (float) $entity['rating'] < 0 || (float) $entity['rating'] > 5) {
