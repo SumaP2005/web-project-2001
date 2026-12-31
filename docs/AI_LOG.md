@@ -51,4 +51,17 @@
 - Install FlightPHP and implement JSON CRUD endpoints using the service layer.
 - Add a live exchange-rate conversion endpoint and document the API with OpenAPI.
 
-**Validation:** `php backend/rest/services/test.php` exercises service validation without MySQL; `php backend/rest/services/exchange_test.php` tests currency conversion and provider failure handling with fake HTTP responses. The route smoke checks cover route registration, malformed JSON, unknown paths, and JSON response status/content type. The API does not yet implement authentication or authorization.
+**Validation:** `php backend/rest/services/test.php` exercises service validation without MySQL; `php backend/rest/services/exchange_test.php` tests currency conversion and provider failure handling with fake HTTP responses. The route smoke checks cover route registration, malformed JSON, unknown paths, and JSON response status/content type. Authentication and authorization were outside this milestone's scope and are documented under Milestone 4.
+
+## Milestone 5 - Frontend MVC, Validation, Security, and Deployment
+
+**Scope:** Document the frontend MVC requirement that views do not make backend requests directly, client- and server-side form validation, and deployment. Update the README with the live Render application link, provided role-based test accounts, Render/TiDB Cloud deployment details, and required environment variables. Remove outdated descriptions that said the frontend was disconnected from the API or that API routes had no authentication.
+
+**AI tools used:** Copilot SDK in VS Code; workspace file search and inspection; targeted documentation edits.
+
+**Important prompts (summarized):**
+
+- Update the README for Milestone 5 with the provided live application URL, test accounts, and deployment configuration.
+- Remove obsolete frontend/API and route-authentication statements, then record the documentation work in this AI log.
+
+**Validation:** Reviewed the README changes and searched for the obsolete statements. Searched frontend view templates for direct AJAX/fetch calls; none were found.

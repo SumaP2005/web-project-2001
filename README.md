@@ -1,6 +1,24 @@
 # Bosnian Thrift Shop
 
-Bosnian Thrift Shop is a second-hand marketplace prototype. The frontend is static and browser-only. The PHP backend provides a MySQL data-access layer, business services, and a FlightPHP JSON API; the frontend is not connected to the API.
+Bosnian Thrift Shop is a deployed second-hand marketplace prototype. The PHP backend provides a MySQL data-access layer, JWT authentication and authorization, business services, an external exchange-rate integration, and a FlightPHP JSON API for the frontend application.
+
+## Live application
+
+**Link:** https://web-project-2001.onrender.com
+
+The free server sleeps when unused, so the first visit can take about a minute.
+
+| Role   | Email                  | Password    |
+|--------|------------------------|-------------|
+| Admin  | amar.admin@thrift.ba   | Password123 |
+| Seller | lejla.seller@thrift.ba | Password123 |
+| User   | amina.buyer@gmail.com  | Password123 |
+
+## Deployment
+
+- Hosting: Render (Docker, see [`Dockerfile`](Dockerfile))
+- Database: TiDB Cloud Starter (MySQL-compatible), imported from [`database/web_project.sql`](database/web_project.sql)
+- Environment variables: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL_CA`, `JWT_SECRET`, `EXCHANGE_API_KEY`
 
 ## Run locally
 
@@ -8,7 +26,7 @@ With this repository in XAMPP's `htdocs` folder, start Apache and open:
 
 `http://localhost/web_project/frontend/index.html`
 
-You can also open `frontend/index.html` directly in a browser. Account details are stored only in the current browser, and item listings and reviews are not submitted to the backend.
+You can also open `frontend/index.html` directly in a browser. For full API functionality, configure the database and backend environment variables described above.
 
 ## Project structure
 
@@ -17,7 +35,7 @@ You can also open `frontend/index.html` directly in a browser. Account details a
 - `frontend/assets/` and `frontend/js/` - styles, images, and browser scripts
 - `backend/` - PHP database configuration, DAO, services, and FlightPHP API
 - `database/web_project.sql` - MySQL schema and sample seed data
-- `docs/AI_LOG.md` - AI usage notes for Milestones 1, 2, and 3
+- `docs/AI_LOG.md` - AI usage notes for the project milestones
 
 ## Milestone 2: Database and DAOs
 
@@ -61,8 +79,6 @@ php backend/rest/services/exchange_test.php
 
 The generated OpenAPI document and Swagger UI are available at `http://localhost/web_project/backend/rest/public/v1/docs/swagger.php` and `http://localhost/web_project/backend/rest/public/v1/docs/`, respectively.
 
-The routes do not implement authentication or authorization yet; configure access controls before exposing this API beyond local development. User passwords are hashed when saved and omitted from service responses.
-
 The service tests use in-memory DAO doubles and require no database:
 
 ```sh
@@ -83,7 +99,19 @@ This milestone is worth **5 points** and requires:
 
 **Deliverables:** Authentication and authorization middleware, request and error-handling middleware, info and error logs, and a fully connected frontend/backend with role-based UI.
 
-**Defense condition:** A fully connected frontend and backend is required for the defense of Milestones 1–4. This section documents the milestone requirements; it does not indicate that these features have been implemented.
+**Milestone status:** Authentication, authorization, middleware, logging, and the connected frontend are implemented in the application and used by the deployed backend.
+
+## Milestone 5: MVC, Validations, Security, and Deployment
+
+**Deadline:** End of Week 13, Sunday, January 4, 2027.
+
+This milestone requires:
+
+- **Frontend MVC (0.5 points):** Views remain presentation-focused and do not contain direct AJAX calls. Frontend service files communicate with the backend and provide the data operations used by the SPA.
+- **Validations and security (0.5 points):** Forms validate required fields, email formats, lengths, and numeric ranges in the browser and in backend services. Authentication and role-based authorization protect relevant API operations.
+- **Deployment (1 point):** The application is deployed on Render, with its MySQL-compatible database hosted on TiDB Cloud and the external exchange-rate API configured in the deployed environment.
+
+The live application and test accounts are listed near the top of this README.
 
 ## Database design
 

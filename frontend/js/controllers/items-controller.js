@@ -1,6 +1,6 @@
-const ItemsPage = CrudPage({
-    view: "items", url: "items", key: "item_id", title: "Manage items", label: "item",
-    lookups: () => Auth.isAdmin() ? { categories: "categories", users: "users" } : { categories: "categories" },
+const ItemsController = CrudController({
+    view: "items", service: ItemService, key: "item_id", title: "Manage items", label: "item",
+    lookups: () => Auth.isAdmin() ? { categories: CategoryService, users: UserService } : { categories: CategoryService },
     // sellers manage only their own listings
     filter: items => Auth.isAdmin() ? items : items.filter(i => Number(i.seller_id) === Auth.getUser().id),
     columns: [

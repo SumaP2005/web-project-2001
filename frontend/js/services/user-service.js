@@ -1,0 +1,1 @@
+const UserService = EntityService("users");

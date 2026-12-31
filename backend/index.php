@@ -29,6 +29,11 @@ function route_read_json()
     if (!$entity) {
         throw new ValidationException('Request body must not be empty.');
     }
+    foreach ($entity as $field => $value) {
+        if (is_array($value) || is_object($value)) {
+            throw new ValidationException("Field '$field' has an invalid type.");
+        }
+    }
     return $entity;
 }
 

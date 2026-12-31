@@ -18,6 +18,10 @@ class AuthService
 
     public function register($data)
     {
+        if (isset($data['password_confirm']) && $data['password_confirm'] !== ($data['password'] ?? null)) {
+            throw new ValidationException('Passwords do not match.');
+        }
+        unset($data['password_confirm']);
         // never trust a role sent by the client: everybody who registers is a "user"
         $data['role'] = Roles::USER;
         $user = $this->user_service->add($data);     // validates + hashes the password
@@ -28,6 +32,7 @@ class AuthService
     public function login($data)
     {
         Validator::required($data, ['email', 'password']);
+        Validator::email($data['email']);
         $user = $this->user_dao->get_by_email(trim($data['email']));
 
         // same message for both cases: do not reveal which emails exist

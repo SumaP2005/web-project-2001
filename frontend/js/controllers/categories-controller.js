@@ -1,5 +1,5 @@
-const CategoriesPage = CrudPage({
-    view: "categories", url: "categories", key: "category_id", title: "Categories", label: "category",
+const CategoriesController = CrudController({
+    view: "categories", service: CategoryService, key: "category_id", title: "Categories", label: "category",
     columns: [
         ["Name", c => c.name],
         ["Description", c => c.description],

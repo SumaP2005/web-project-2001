@@ -9,9 +9,9 @@ $(function () {
         "item-images": ["admin", "seller"]
     };
     const PAGES = {
-        "login": LoginPage, "register": RegisterPage, "dashboard": DashboardPage, "profile": ProfilePage,
-        "shop": ShopPage, "item": ItemPage, "categories": CategoriesPage, "items": ItemsPage,
-        "item-images": ItemImagesPage, "orders": OrdersPage, "reviews": ReviewsPage, "users": UsersPage
+        "login": LoginController, "register": RegisterController, "dashboard": DashboardController, "profile": ProfileController,
+        "shop": ShopController, "item": ItemController, "categories": CategoriesController, "items": ItemsController,
+        "item-images": ItemImagesController, "orders": OrdersController, "reviews": ReviewsController, "users": UsersController
     };
 
     const app = $.spapp({ templateDir: "./views/", defaultView: "dashboard", pageNotFound: "404" });

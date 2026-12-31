@@ -42,6 +42,7 @@ class CategoryService extends BaseService
             }
         }
         if (array_key_exists('description', $entity) && $entity['description'] !== null) {
+            Validator::length($entity['description'], 'description', 0, 1000);
             Validator::no_html($entity['description'], 'description');
         }
     }

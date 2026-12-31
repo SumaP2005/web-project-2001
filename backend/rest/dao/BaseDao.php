@@ -32,14 +32,18 @@ class BaseDao
     public static function connection()
     {
         if (self::$connection === null) {
+            $options = [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+            ];
+            if (Config::DB_SSL_CA() !== '') {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = Config::DB_SSL_CA();
+            }
             self::$connection = new PDO(
                 "mysql:host=" . Config::DB_HOST() . ";port=" . Config::DB_PORT() . ";dbname=" . Config::DB_NAME() . ";charset=utf8mb4",
                 Config::DB_USER(),
                 Config::DB_PASSWORD(),
-                [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-                ]
+                $options
             );
         }
         return self::$connection;
